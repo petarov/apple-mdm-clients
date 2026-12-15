@@ -13,15 +13,17 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Base64;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.zip.DeflaterInputStream;
 import java.util.zip.GZIPInputStream;
 
 public class HttpClientWrapper {
+
+	private static final Set<String> REDACTED_HEADERS = Set.of(HttpConsts.HEADER_AUTHORIZATION,
+			HttpConsts.HEADER_PROXY_AUTHORIZATION, "x-adm-auth-session");
+	private static final String      REDACTED_VALUE   = "<redacted>";
+	private static final int         REDACTED_SUFFIX  = 7;
 
 	private final MdmClientBuilder.MdmBuilderOptions options;
 	private final Logger                             logger;
@@ -128,10 +130,25 @@ public class HttpClientWrapper {
 		return "%s %s status=%d".formatted(req.method(), req.uri(), resp.statusCode());
 	}
 
+	private static List<String> redactHeaderValues(String name, List<String> values) {
+		if (REDACTED_HEADERS.contains(name.toLowerCase(Locale.ROOT))) {
+			return values.stream().map(HttpClientWrapper::redactValue).toList();
+		}
+		return values;
+	}
+
+	private static String redactValue(String value) {
+		if (value.length() <= REDACTED_SUFFIX) {
+			return REDACTED_VALUE;
+		}
+		return "..." + value.substring(value.length() - REDACTED_SUFFIX);
+	}
+
 	private void debugReqHeaders(HttpRequest req) {
 		if (logger.isDebugEnabled()) {
 			var sb = new StringBuilder();
-			req.headers().map().forEach((k, v) -> sb.append(k).append("=").append(v).append(" "));
+			req.headers().map()
+					.forEach((k, v) -> sb.append(k).append("=").append(redactHeaderValues(k, v)).append(" "));
 			logger.debug("req: {} {} headers: {}", req.method(), req.uri(), sb);
 		}
 	}
@@ -139,7 +156,8 @@ public class HttpClientWrapper {
 	private void debugRespHeaders(HttpResponse<?> resp, String body) {
 		if (logger.isDebugEnabled() || logger.isTraceEnabled()) {
 			var sb = new StringBuilder();
-			resp.headers().map().forEach((k, v) -> sb.append(k).append("=").append(v).append(" "));
+			resp.headers().map()
+					.forEach((k, v) -> sb.append(k).append("=").append(redactHeaderValues(k, v)).append(" "));
 
 			if (logger.isTraceEnabled()) {
 				logger.trace("resp: {} ({}) headers: {} body: {}", resp.uri(), resp.statusCode(), sb,
