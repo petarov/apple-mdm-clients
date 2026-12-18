@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
+import java.util.zip.DeflaterOutputStream;
 import java.util.zip.GZIPOutputStream;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
@@ -152,6 +153,38 @@ public class SoftwareLookupServiceClientTests {
 
 		assertEquals(3, resp.assetSets().ios().size());
 		assertEquals("(a)", resp.publicBackgroundSecurityImprovements().macos().get(0).productVersionExtra());
+	}
+
+	@Test
+	void test_fetch_deflate_response(WireMockRuntimeInfo wm) throws Exception {
+		// NOT an Apple example payload
+		var bytes = new ByteArrayOutputStream();
+		try (var deflate = new DeflaterOutputStream(bytes)) {
+			deflate.write(fixture().getBytes(StandardCharsets.UTF_8));
+		}
+		stubFor(get(urlEqualTo("/pmv")).willReturn(aResponse().withStatus(200).withHeaders(headers)
+				.withHeader(HttpConsts.HEADER_CONTENT_ENCODING, "deflate").withBody(bytes.toByteArray())));
+
+		var resp = createClient(wm).fetchSoftwareReleases();
+
+		assertEquals(3, resp.assetSets().ios().size());
+		assertEquals("(a)", resp.publicBackgroundSecurityImprovements().macos().get(0).productVersionExtra());
+	}
+
+	@Test
+	void test_fetch_error_with_undecodable_body(WireMockRuntimeInfo wm) throws Exception {
+		// NOT an Apple example payload
+		stubFor(get(urlEqualTo("/pmv")).willReturn(aResponse().withStatus(503)
+				.withHeader(HttpConsts.HEADER_CONTENT_ENCODING, "deflate").withHeader("Retry-After", "60")
+				.withBody("not zlib")));
+
+		var ex = assertThrows(SoftwareLookupServiceClientException.class,
+				() -> createClient(wm).fetchSoftwareReleases());
+
+		assertEquals(503, ex.getStatusCode());
+		var cause = assertInstanceOf(HttpClientWrapperException.class, ex.getCause());
+		assertEquals(List.of("60"), cause.headers().get("retry-after"));
+		assertEquals(1, cause.getSuppressed().length);
 	}
 
 	@Test

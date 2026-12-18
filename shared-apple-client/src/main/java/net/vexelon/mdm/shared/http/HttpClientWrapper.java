@@ -15,8 +15,8 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.zip.InflaterInputStream;
 import java.util.zip.GZIPInputStream;
+import java.util.zip.InflaterInputStream;
 
 public class HttpClientWrapper {
 
@@ -176,6 +176,21 @@ public class HttpClientWrapper {
 		};
 	}
 
+	private HttpClientWrapperException createErrorResponseException(HttpRequest request,
+			HttpResponse<InputStream> response) {
+		Map<String, List<String>> headers = response.headers().map().entrySet().stream()
+				.collect(Collectors.toMap(Map.Entry::getKey, entry -> new ArrayList<>(entry.getValue())));
+		try (var raw = response.body(); var input = decodeResponseBody(response)) {
+			return new HttpClientWrapperException(getRequestResponseLine(request, response), response.statusCode(),
+					new String(input.readAllBytes(), StandardCharsets.UTF_8), headers);
+		} catch (IOException e) {
+			var ex = new HttpClientWrapperException(getRequestResponseLine(request, response), response.statusCode(),
+					"", headers);
+			ex.addSuppressed(e);
+			return ex;
+		}
+	}
+
 	public void send(@Nonnull HttpRequest request) {
 		HttpResponse<InputStream> response;
 		try {
@@ -190,17 +205,12 @@ public class HttpClientWrapper {
 
 		try {
 			if (isResponseOk(response.statusCode())) {
-				try (var __ = decodeResponseBody(response)) {
+				try (var raw = response.body(); var __ = decodeResponseBody(response)) {
 					debugRespHeaders(response, "");
 				}
 			} else {
 				debugRespHeaders(response, "");
-				try (var input = decodeResponseBody(response)) {
-					throw new HttpClientWrapperException(getRequestResponseLine(request, response),
-							response.statusCode(), new String(input.readAllBytes(), StandardCharsets.UTF_8),
-							response.headers().map().entrySet().stream().collect(
-									Collectors.toMap(Map.Entry::getKey, entry -> new ArrayList<>(entry.getValue()))));
-				}
+				throw createErrorResponseException(request, response);
 			}
 		} catch (IOException e) {
 			throw new HttpClientWrapperException("Error reading response", e);
@@ -222,7 +232,7 @@ public class HttpClientWrapper {
 
 		try {
 			if (isResponseOk(response.statusCode())) {
-				try (var input = decodeResponseBody(response)) {
+				try (var raw = response.body(); var input = decodeResponseBody(response)) {
 					var body = new String(input.readAllBytes(), StandardCharsets.UTF_8);
 					debugRespHeaders(response, body);
 					T result = getObjectMapper().reader().readValue(body, clazz);
@@ -233,12 +243,7 @@ public class HttpClientWrapper {
 				}
 			} else {
 				debugRespHeaders(response, "");
-				try (var input = decodeResponseBody(response)) {
-					throw new HttpClientWrapperException(getRequestResponseLine(request, response),
-							response.statusCode(), new String(input.readAllBytes(), StandardCharsets.UTF_8),
-							response.headers().map().entrySet().stream().collect(
-									Collectors.toMap(Map.Entry::getKey, entry -> new ArrayList<>(entry.getValue()))));
-				}
+				throw createErrorResponseException(request, response);
 			}
 		} catch (IOException e) {
 			throw new HttpClientWrapperException("Error reading response", e);
