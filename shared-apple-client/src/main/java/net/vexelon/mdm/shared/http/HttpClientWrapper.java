@@ -15,7 +15,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.zip.DeflaterInputStream;
+import java.util.zip.InflaterInputStream;
 import java.util.zip.GZIPInputStream;
 
 public class HttpClientWrapper {
@@ -171,7 +171,7 @@ public class HttpClientWrapper {
 	private InputStream decodeResponseBody(HttpResponse<InputStream> response) throws IOException {
 		return switch (response.headers().firstValue(HttpConsts.HEADER_CONTENT_ENCODING).orElse("")) {
 			case "gzip" -> new GZIPInputStream(response.body());
-			case "deflate" -> new DeflaterInputStream(response.body());
+			case "deflate" -> new InflaterInputStream(response.body());
 			default -> Objects.requireNonNullElse(response.body(), InputStream.nullInputStream());
 		};
 	}
