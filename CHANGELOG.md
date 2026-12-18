@@ -1,6 +1,23 @@
 CHANGELOG
 ===========
 
+[v1.2.0](https://github.com/petarov/apple-mdm-clients/releases/tag/1.2.0)
+
+* Added `app-and-book-management-client`: a new public client module for Apple's App and Book Management API (`mdm/v2`), see [app-and-book-management-client/README.md](app-and-book-management-client/README.md) for more info. Subscription management calls are not supported yet.
+* Legacy VPP: Apple will begin to fail calls to the legacy App and Book Management API starting April 2027. Migrate to `app-and-book-management-client`.
+* All clients now send `Content-Type: application/json` instead of `application/json;charset=UTF8`.
+* Changed the default `User-Agent` from `apple-mdm-clients-v1` to `apple-mdm-clients-v1.2`.
+* Fixed decoding of `deflate`-compressed responses.
+* Fixed HTTP response body streams not being closed when response decoding fails.
+* Error responses with an undecodable body now still report the HTTP status code and response headers.
+* Sensitive header values (e.g. tokens, authorization) are now redacted in debug/trace logs.
+* Since this version, the project uses AI agents together with manual edits. See the [README](README.md#ai-disclaimer) for more info.
+* Bump Jackson from 2.22.2 to 2.22.4
+* Bump Bouncycastle from 1.85 to 1.86
+* Bump SLF4J API from 2.0.19 to 2.0.20
+* Bump Gradle from 9.7.1 to 9.8.2
+* Full Changelog: https://github.com/petarov/apple-mdm-clients/compare/1.1.0...1.2.0
+
 [v1.1.0](https://github.com/petarov/apple-mdm-clients/releases/tag/1.1.0)
 
 * Added `apple-business-client`: a new public client module for the Apple Business Manager API, see [apple-business-client/README.md](apple-business-client/README.md) for more info.
