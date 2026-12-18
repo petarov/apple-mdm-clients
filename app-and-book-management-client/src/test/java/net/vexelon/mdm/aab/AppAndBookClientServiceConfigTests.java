@@ -296,7 +296,7 @@ public class AppAndBookClientServiceConfigTests {
 		var ex = assertThrows(AppAndBookClientException.class,
 				() -> TestUtil.createClient(wm).fetchServiceConfiguration());
 
-		assertEquals(9603, ex.getCode());
+		assertEquals(9603, ex.getErrorNumber());
 		assertEquals(500, ex.getStatusCode());
 	}
 
@@ -309,6 +309,6 @@ public class AppAndBookClientServiceConfigTests {
 		var ex = assertThrows(AppAndBookClientRetryAfterException.class,
 				() -> TestUtil.createClient(wm).fetchServiceConfiguration());
 
-		assertEquals(503, ex.getCode());
+		assertEquals(503, ex.getStatusCode());
 	}
 }

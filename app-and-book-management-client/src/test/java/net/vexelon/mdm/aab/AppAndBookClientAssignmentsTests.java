@@ -202,7 +202,7 @@ public class AppAndBookClientAssignmentsTests {
 
 		var ex = assertThrows(AppAndBookClientException.class, () -> TestUtil.createClient(wm).fetchAssignments(""));
 
-		assertEquals(9650, ex.getCode());
+		assertEquals(9650, ex.getErrorNumber());
 		assertEquals(400, ex.getStatusCode());
 		assertEquals(message, ex.getErrorMessage());
 	}

@@ -16,7 +16,7 @@ public class AppAndBookClientExceptionTests {
 	void test_json_error_parsing() throws Exception {
 		var ex = new AppAndBookClientException(new HttpClientWrapperException("http error", 400,
 				"{\"errorNumber\":9726,\"errorMessage\":\"Invalid argument\"}", Map.of()));
-		assertEquals(9726, ex.getCode());
+		assertEquals(9726, ex.getErrorNumber());
 		assertEquals(400, ex.getStatusCode());
 		assertEquals("Invalid argument", ex.getErrorMessage());
 		assertEquals("http error (9726) Invalid argument", ex.getMessage());
@@ -26,7 +26,7 @@ public class AppAndBookClientExceptionTests {
 	void test_non_json_error_body() throws Exception {
 		var ex = new AppAndBookClientException(
 				new HttpClientWrapperException("http error", 502, "Bad Gateway", Map.of()));
-		assertEquals(502, ex.getCode());
+		assertEquals(0, ex.getErrorNumber());
 		assertEquals(502, ex.getStatusCode());
 		assertEquals("Bad Gateway", ex.getErrorMessage());
 		assertEquals("http error", ex.getMessage());
@@ -42,7 +42,7 @@ public class AppAndBookClientExceptionTests {
 
 		var ex = new AppAndBookClientException(new HttpClientWrapperException("http error", 400, body, Map.of()));
 
-		assertEquals(9609, ex.getCode());
+		assertEquals(9609, ex.getErrorNumber());
 		assertEquals(400, ex.getStatusCode());
 		assertEquals("Unable to find the registered user.", ex.getErrorMessage());
 	}

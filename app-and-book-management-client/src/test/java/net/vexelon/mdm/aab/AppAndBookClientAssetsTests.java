@@ -434,7 +434,7 @@ public class AppAndBookClientAssetsTests {
 
 		var ex = assertThrows(AppAndBookClientException.class, () -> TestUtil.createClient(wm).fetchAssets());
 
-		assertEquals(9621, ex.getCode());
+		assertEquals(9621, ex.getErrorNumber());
 		assertEquals(401, ex.getStatusCode());
 		assertEquals(message, ex.getErrorMessage());
 	}
@@ -447,7 +447,7 @@ public class AppAndBookClientAssetsTests {
 
 		var ex = assertThrows(AppAndBookClientRetryAfterException.class, () -> TestUtil.createClient(wm).fetchAssets());
 
-		assertEquals(503, ex.getCode());
+		assertEquals(503, ex.getStatusCode());
 		assertTrue(ex.getRetryAfter().isAfter(java.time.ZonedDateTime.now()));
 	}
 
@@ -458,7 +458,7 @@ public class AppAndBookClientAssetsTests {
 
 		var ex = assertThrows(AppAndBookClientException.class, () -> TestUtil.createClient(wm).fetchAssets());
 
-		assertEquals(9603, ex.getCode());
+		assertEquals(9603, ex.getErrorNumber());
 		assertEquals(500, ex.getStatusCode());
 	}
 }

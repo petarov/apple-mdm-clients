@@ -230,7 +230,7 @@ public class AppAndBookClientEventStatusTests {
 
 		var ex = assertThrows(AppAndBookClientException.class, () -> TestUtil.createClient(wm).fetchEventStatus("e1"));
 
-		assertEquals(9708, ex.getCode());
+		assertEquals(9708, ex.getErrorNumber());
 		assertEquals(400, ex.getStatusCode());
 	}
 

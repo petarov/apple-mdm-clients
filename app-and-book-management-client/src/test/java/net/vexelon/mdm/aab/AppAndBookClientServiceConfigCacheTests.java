@@ -146,7 +146,7 @@ public class AppAndBookClientServiceConfigCacheTests {
 
 		var ex = assertThrows(AppAndBookClientException.class, client::fetchAssets);
 
-		assertEquals(9603, ex.getCode());
+		assertEquals(9603, ex.getErrorNumber());
 		assertEquals(500, ex.getStatusCode());
 		verify(0, getRequestedFor(urlPathEqualTo("/assets")));
 

@@ -201,7 +201,7 @@ public class AppAndBookClientManageUsersTests {
 		var ex = assertThrows(AppAndBookClientException.class,
 				() -> TestUtil.createClient(wm).createUsers(Set.of(new RequestUser("client-1", null, null))));
 
-		assertEquals(9715, ex.getCode());
+		assertEquals(9715, ex.getErrorNumber());
 		assertEquals(400, ex.getStatusCode());
 	}
 

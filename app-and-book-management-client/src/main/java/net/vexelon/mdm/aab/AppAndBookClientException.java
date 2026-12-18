@@ -12,13 +12,13 @@ import net.vexelon.mdm.shared.util.JsonUtil;
  */
 public class AppAndBookClientException extends RuntimeException {
 
-	private final int    code;
+	private final int    errorNumber;
 	private final String errorMessage;
 	private final int    statusCode;
 
 	public AppAndBookClientException(String message, Throwable cause) {
 		super(message, cause);
-		this.code = 0;
+		this.errorNumber = 0;
 		this.errorMessage = "";
 		this.statusCode = 0;
 	}
@@ -32,7 +32,7 @@ public class AppAndBookClientException extends RuntimeException {
 				exception.getMessage() :
 				"%s (%d) %s".formatted(exception.getMessage(), error.errorNumber(), error.errorMessage()), exception);
 		this.statusCode = exception.getStatusCode();
-		this.code = error == null ? statusCode : error.errorNumber();
+		this.errorNumber = error == null ? 0 : error.errorNumber();
 		this.errorMessage = error == null ? exception.getStatusLine() : error.errorMessage();
 	}
 
@@ -49,10 +49,10 @@ public class AppAndBookClientException extends RuntimeException {
 	}
 
 	/**
-	 * @return the Apple error number, or the HTTP status code if the response carried no error payload
+	 * @return the Apple error number, e.g. {@code 9601}, or {@code 0} if the response carried no error payload
 	 */
-	public int getCode() {
-		return code;
+	public int getErrorNumber() {
+		return errorNumber;
 	}
 
 	@Nonnull

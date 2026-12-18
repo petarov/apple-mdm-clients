@@ -18,7 +18,7 @@ public class AppAndBookClientRetryAfterExceptionTests {
 		var ex = new AppAndBookClientRetryAfterException(
 				new HttpClientWrapperException("http error", 503, "Service Unavailable",
 						Map.of("Retry-After", List.of("300"))));
-		assertEquals(503, ex.getCode());
+		assertEquals(503, ex.getStatusCode());
 		assertEquals("Service Unavailable", ex.getStatusLine());
 		var diff = Duration.between(ex.getRetryAfter(),
 				ZonedDateTime.now().plusSeconds(300)); // e.g. PT0.001827S, PT0.000389S
@@ -31,7 +31,7 @@ public class AppAndBookClientRetryAfterExceptionTests {
 		var ex = new AppAndBookClientRetryAfterException(
 				new HttpClientWrapperException("http error", 503, "Service Unavailable",
 						Map.of("Retry-After", List.of("Tue, 22 Apr 2025 23:47:01 GMT"))));
-		assertEquals(503, ex.getCode());
+		assertEquals(503, ex.getStatusCode());
 		assertEquals("Service Unavailable", ex.getStatusLine());
 		assertEquals(ZonedDateTime.parse("Tue, 22 Apr 2025 23:47:01 GMT", DateTimeFormatter.RFC_1123_DATE_TIME),
 				ex.getRetryAfter());
@@ -50,7 +50,7 @@ public class AppAndBookClientRetryAfterExceptionTests {
 		var ex = new AppAndBookClientRetryAfterException(
 				new HttpClientWrapperException("http error", 500, "Internal Server Error",
 						Map.of("retry-after", List.of("120"))));
-		assertEquals(500, ex.getCode());
+		assertEquals(500, ex.getStatusCode());
 		assertTrue(ex.getRetryAfter().isAfter(ZonedDateTime.now()));
 	}
 }

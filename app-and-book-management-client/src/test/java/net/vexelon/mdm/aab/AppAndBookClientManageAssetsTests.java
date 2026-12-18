@@ -270,7 +270,7 @@ public class AppAndBookClientManageAssetsTests {
 		var ex = assertThrows(AppAndBookClientException.class,
 				() -> TestUtil.createClient(wm).associateAssets(assets(PricingParam.STDQ), Set.of(), Set.of()));
 
-		assertEquals(9719, ex.getCode());
+		assertEquals(9719, ex.getErrorNumber());
 		assertEquals(400, ex.getStatusCode());
 	}
 

@@ -214,7 +214,7 @@ public class AppAndBookClientClientConfigTests {
 		var ex = assertThrows(AppAndBookClientException.class, () -> TestUtil.createClient(wm)
 				.updateClientConfiguration(ClientConfigOptions.ofMdmInfo(APPLE_MDM_INFO)));
 
-		assertEquals(9710, ex.getCode());
+		assertEquals(9710, ex.getErrorNumber());
 		assertEquals(400, ex.getStatusCode());
 	}
 
@@ -286,7 +286,7 @@ public class AppAndBookClientClientConfigTests {
 		var ex = assertThrows(AppAndBookClientException.class,
 				() -> TestUtil.createClient(wm).fetchClientConfiguration());
 
-		assertEquals(9601, ex.getCode());
+		assertEquals(9601, ex.getErrorNumber());
 		assertEquals(401, ex.getStatusCode());
 	}
 

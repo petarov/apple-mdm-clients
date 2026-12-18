@@ -9,18 +9,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public class AppAndBookClientRetryAfterException extends RuntimeException {
+public class AppAndBookClientRetryAfterException extends AppAndBookClientException {
 
 	private static final String HEADER_RETRY_AFTER = "Retry-After";
 
-	private final int           code;
 	private final String        statusLine;
 	private final ZonedDateTime retryAfter;
 
 	public AppAndBookClientRetryAfterException(@Nonnull HttpClientWrapperException exception) {
-		super(exception.getMessage(), exception);
+		super(exception);
 
-		this.code = exception.getStatusCode();
 		this.statusLine = exception.getStatusLine();
 
 		if (exception.getStatusCode() / 100 != 5) {
@@ -45,10 +43,6 @@ public class AppAndBookClientRetryAfterException extends RuntimeException {
 	static Optional<String> findRetryAfter(@Nonnull Map<String, List<String>> headers) {
 		return headers.entrySet().stream().filter(e -> HEADER_RETRY_AFTER.equalsIgnoreCase(e.getKey()))
 				.flatMap(e -> e.getValue().stream()).filter(v -> !v.isEmpty()).findFirst();
-	}
-
-	public int getCode() {
-		return code;
 	}
 
 	public String getStatusLine() {
