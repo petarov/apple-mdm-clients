@@ -100,11 +100,6 @@ subprojects {
                 }
             }
         }
-        publications {
-            gpr(MavenPublication) {
-                from(components.java)
-            }
-        }
     }
 
     tasks.withType(PublishToMavenRepository).configureEach {
