@@ -103,7 +103,7 @@ subprojects {
     }
 
     tasks.withType(PublishToMavenRepository).configureEach {
-        if (repository.url?.host?.contains("oss.sonatype.org")) {
+        if (repository.name == "mavenCentral") {
             onlyIf { !project.version.toString().endsWith("-SNAPSHOT") }
         }
     }
