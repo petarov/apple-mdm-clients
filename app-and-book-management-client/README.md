@@ -8,6 +8,8 @@ for help on setting things up.
 
 See Apple's [App, Book, and Subscription Management](https://developer.apple.com/documentation/devicemanagement/app-book-and-subscription-management) documentation for the full list of API calls.
 
+Subscription management calls (enable/disable subscriptions, subscription assignments and administrators) are not supported yet.
+
 ## Snapshots
 
 Latest [SNAPSHOT](https://github.com/petarov/apple-mdm-clients/packages) built from the `main` branch. This requires an [authenticated](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-apache-maven-registry) GitHub user.
