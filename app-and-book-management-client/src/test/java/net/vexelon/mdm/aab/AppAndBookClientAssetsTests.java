@@ -452,6 +452,39 @@ public class AppAndBookClientAssetsTests {
 	}
 
 	@Test
+	void test_fetch_assets_retry_after_malformed_error_body(WireMockRuntimeInfo wm) throws Exception {
+		// NOT an Apple example payload
+		stubFor(get(urlPathEqualTo("/assets")).willReturn(aResponse().withStatus(503).withHeaders(
+						headers.plus(com.github.tomakehurst.wiremock.http.HttpHeader.httpHeader("Retry-After", "120")))
+				.withBody("{\"errorNumber\": \"n/a\"}")));
+
+		var ex = assertThrows(AppAndBookClientRetryAfterException.class, () -> TestUtil.createClient(wm).fetchAssets());
+
+		assertEquals(503, ex.getStatusCode());
+		assertEquals(0, ex.getErrorNumber());
+		assertEquals("{\"errorNumber\": \"n/a\"}", ex.getErrorMessage());
+		assertEquals(1, ex.getSuppressed().length);
+	}
+
+	@Test
+	void test_fetch_assets_retry_after_malformed_header(WireMockRuntimeInfo wm) throws Exception {
+		// NOT an Apple example payload
+		for (var value : List.of("1.5", "-1", "Tue, 22 Apr 2025 23:47:01 UTC", String.valueOf(Long.MAX_VALUE))) {
+			stubFor(get(urlPathEqualTo("/assets")).willReturn(aResponse().withStatus(503).withHeaders(
+							headers.plus(com.github.tomakehurst.wiremock.http.HttpHeader.httpHeader("Retry-After", value)))
+					.withBody(errorBody(9729, "The service is temporarily unavailable. Try again later."))));
+
+			var ex = assertThrows(AppAndBookClientException.class, () -> TestUtil.createClient(wm).fetchAssets(),
+					value);
+
+			assertFalse(ex instanceof AppAndBookClientRetryAfterException, value);
+			assertEquals(503, ex.getStatusCode(), value);
+			assertEquals(9729, ex.getErrorNumber(), value);
+			assertEquals(1, ex.getSuppressed().length, value);
+		}
+	}
+
+	@Test
 	void test_fetch_assets_5xx_without_retry_after(WireMockRuntimeInfo wm) throws Exception {
 		stubFor(get(urlPathEqualTo("/assets")).willReturn(
 				aResponse().withStatus(500).withHeaders(headers).withBody(errorBody(9603, "Internal error."))));

@@ -16,6 +16,7 @@ import java.net.URLEncoder;
 import java.net.http.HttpRequest;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
@@ -56,7 +57,15 @@ class AppAndBookClientImpl implements AppAndBookClient {
 			// See - https://developer.apple.com/documentation/devicemanagement/handling-error-responses#Handle-retry-after-headers
 			if (e.getStatusCode() / 100 == 5 && AppAndBookClientRetryAfterException.findRetryAfter(e.headers())
 					.isPresent()) {
-				throw new AppAndBookClientRetryAfterException(e);
+				AppAndBookClientRetryAfterException retryAfterEx;
+				try {
+					retryAfterEx = new AppAndBookClientRetryAfterException(e);
+				} catch (NumberFormatException | DateTimeException | ArithmeticException parseEx) {
+					var ex = new AppAndBookClientException(e);
+					ex.addSuppressed(parseEx);
+					throw ex;
+				}
+				throw retryAfterEx;
 			}
 
 			throw new AppAndBookClientException(e);

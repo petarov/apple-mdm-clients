@@ -27,24 +27,29 @@ public class AppAndBookClientException extends RuntimeException {
 		this(exception, parseErrorResponse(exception.getStatusLine()));
 	}
 
-	private AppAndBookClientException(HttpClientWrapperException exception, @Nullable ErrorResponse error) {
-		super(error == null ?
+	private AppAndBookClientException(HttpClientWrapperException exception, ParsedError parsed) {
+		super(parsed.error() == null ?
 				exception.getMessage() :
-				"%s (%d) %s".formatted(exception.getMessage(), error.errorNumber(), error.errorMessage()), exception);
+				"%s (%d) %s".formatted(exception.getMessage(), parsed.error().errorNumber(),
+						parsed.error().errorMessage()), exception);
 		this.statusCode = exception.getStatusCode();
-		this.errorNumber = error == null ? 0 : error.errorNumber();
-		this.errorMessage = error == null ? exception.getStatusLine() : error.errorMessage();
+		this.errorNumber = parsed.error() == null ? 0 : parsed.error().errorNumber();
+		this.errorMessage = parsed.error() == null ? exception.getStatusLine() : parsed.error().errorMessage();
+		if (parsed.failure() != null) {
+			addSuppressed(parsed.failure());
+		}
 	}
 
-	@Nullable
-	private static ErrorResponse parseErrorResponse(String body) {
+	private record ParsedError(@Nullable ErrorResponse error, @Nullable JsonProcessingException failure) {}
+
+	private static ParsedError parseErrorResponse(String body) {
 		if (!body.contains("\"errorNumber\"")) {
-			return null;
+			return new ParsedError(null, null);
 		}
 		try {
-			return JsonUtil.createObjectMapper().readValue(body, ErrorResponse.class);
+			return new ParsedError(JsonUtil.createObjectMapper().readValue(body, ErrorResponse.class), null);
 		} catch (JsonProcessingException e) {
-			throw new AppAndBookClientException("Error parsing JSON error message: " + body, e);
+			return new ParsedError(null, e);
 		}
 	}
 
