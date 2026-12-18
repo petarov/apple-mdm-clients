@@ -3,6 +3,10 @@
 Look up available software updates and upgrades for Apple devices through Apple's Software Lookup Service.
 The service requires no authentication.
 
+## Snapshots
+
+Latest [SNAPSHOT](https://github.com/petarov/apple-mdm-clients/packages) built from the `main` branch. This requires an [authenticated](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-apache-maven-registry) GitHub user.
+
 ## Code Example
 
 ```java

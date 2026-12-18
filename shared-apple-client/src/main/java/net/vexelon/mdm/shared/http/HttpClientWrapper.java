@@ -227,7 +227,7 @@ public class HttpClientWrapper {
 					debugRespHeaders(response, body);
 					T result = getObjectMapper().reader().readValue(body, clazz);
 					if (result == null) {
-						throw new HttpClientWrapperException("Empty response body");
+						throw new HttpClientWrapperException("Response body is JSON null");
 					}
 					return result;
 				}

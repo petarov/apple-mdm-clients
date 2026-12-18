@@ -292,7 +292,7 @@ public class SoftwareLookupServiceClientTests {
 				() -> createClient(wm).fetchSoftwareReleases());
 
 		assertEquals(0, ex.getStatusCode());
-		assertEquals("Empty response body", ex.getMessage());
+		assertEquals("Response body is JSON null", ex.getMessage());
 		assertInstanceOf(HttpClientWrapperException.class, ex.getCause());
 		assertNull(ex.getCause().getCause());
 	}
