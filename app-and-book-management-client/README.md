@@ -10,6 +10,18 @@ See Apple's [App, Book, and Subscription Management](https://developer.apple.com
 
 Subscription management calls (enable/disable subscriptions, subscription assignments and administrators) are not supported yet.
 
+## Releases
+
+    implementation 'net.vexelon.mdm:app-and-book-management-client:1.2.0'
+
+```xml
+<dependency>
+    <groupId>net.vexelon.mdm</groupId>
+    <artifactId>app-and-book-management-client</artifactId>
+    <version>1.2.0</version>
+</dependency>
+```
+
 ## Snapshots
 
 Latest [SNAPSHOT](https://github.com/petarov/apple-mdm-clients/packages) built from the `main` branch. This requires an [authenticated](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-apache-maven-registry) GitHub user.

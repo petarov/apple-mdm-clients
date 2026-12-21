@@ -11,13 +11,13 @@ See Apple's [Apple Business API](https://developer.apple.com/documentation/apple
 
 ## Releases
 
-    implementation 'net.vexelon.mdm:apple-business-client:1.1.0'
+    implementation 'net.vexelon.mdm:apple-business-client:1.2.0'
 
 ```xml
 <dependency>
     <groupId>net.vexelon.mdm</groupId>
     <artifactId>apple-business-client</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
 </dependency>
 ```
 
