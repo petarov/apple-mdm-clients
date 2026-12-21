@@ -3,6 +3,7 @@ CHANGELOG
 
 [v1.2.0](https://github.com/petarov/apple-mdm-clients/releases/tag/1.2.0)
 
+* Since this version, the project uses AI assistance together with manual contributions. See the [README](README.md#ai-disclaimer) for more info.
 * Added `app-and-book-management-client`: a new public client module for Apple's App and Book Management API (`mdm/v2`), see [app-and-book-management-client/README.md](app-and-book-management-client/README.md) for more info. Subscription management calls are not supported yet.
 * Legacy VPP: Apple will begin to fail calls to the legacy App and Book Management API starting April 2027. Migrate to `app-and-book-management-client`.
 * All clients now send `Content-Type: application/json` instead of `application/json;charset=UTF8`.
@@ -10,8 +11,10 @@ CHANGELOG
 * Fixed decoding of `deflate`-compressed responses.
 * Fixed HTTP response body streams not being closed when response decoding fails.
 * Error responses with an undecodable body now still report the HTTP status code and response headers.
+* DEP skip items: added `RemoteTutorial` and `SiriMic` (since tvOS 27.3+).
+* DEP skip items: `SoftwareUpdate` extended to macOS, tvOS and visionOS; `Welcome` extended to tvOS; `Keyboard`, `UpdateCompleted` and `TapToSetup` extended to macOS; `Zoom` extended to visionOS.
+* DEP skip items: removed `UnlockWithWatch` (never shipped by Apple) and `AdditionalPrivacySettings` (dropped from Apple's schema in 26.1).
 * Sensitive header values (e.g. tokens, authorization) are now redacted in debug/trace logs.
-* Since this version, the project uses AI agents together with manual edits. See the [README](README.md#ai-disclaimer) for more info.
 * Bump Jackson from 2.22.2 to 2.22.4
 * Bump Bouncycastle from 1.85 to 1.86
 * Bump SLF4J API from 2.0.19 to 2.0.20

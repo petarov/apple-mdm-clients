@@ -29,7 +29,7 @@ public enum ProfileSkipItem {
 	/**
 	 * Skips the App Analytics pane.
 	 * <p>
-	 * Availability: iOS 7+, tvOS 10.2, macOS 10.9+, visionOS 26+
+	 * Availability: iOS 7+, tvOS 10.2+, macOS 10.9+, visionOS 26+
 	 */
 	DIAGNOSTICS("Diagnostics", OsType.IOS, OsType.MACOS, OsType.TVOS, OsType.VISIONOS),
 
@@ -71,9 +71,9 @@ public enum ProfileSkipItem {
 	/**
 	 * Skips zoom setup.
 	 * <p>
-	 * Availability: iOS 8.3+
+	 * Availability: iOS 8.3+ (removed in iOS 17), visionOS 26+
 	 */
-	@Deprecated(since = "iOS 17", forRemoval = true) ZOOM("Zoom", true, OsType.IOS),
+	@Deprecated(since = "iOS 17", forRemoval = true) ZOOM("Zoom", true, OsType.IOS, OsType.VISIONOS),
 
 	/**
 	 * If the Restore pane is not skipped, removes the Move from Android option in the Restore pane.
@@ -90,11 +90,12 @@ public enum ProfileSkipItem {
 	MESSAGING_ACTIVATION_USING_PHONE_NUMBER("MessagingActivationUsingPhoneNumber", OsType.IOS),
 
 	/**
-	 * Skips the Keyboard pane.
+	 * Skips the Keyboard pane. This pane isn't always skippable because it appears before the device retrieves the
+	 * Cloud Configuration from the server.
 	 * <p>
-	 * Availability: iOS 13+
+	 * Availability: iOS 13+, macOS 15+
 	 */
-	KEYBOARD("Keyboard", OsType.IOS),
+	KEYBOARD("Keyboard", OsType.IOS, OsType.MACOS),
 
 	/**
 	 * Skips the screen for watch migration.
@@ -141,9 +142,9 @@ public enum ProfileSkipItem {
 	/**
 	 * Skips the mandatory software update screen.
 	 * <p>
-	 * Availability: iOS 12+, macOS 15.4+, visionOS 26+
+	 * Availability: iOS 12+, macOS 15.4+, tvOS 27.3+, visionOS 26+
 	 */
-	SOFTWARE_UPDATE("SoftwareUpdate", OsType.IOS),
+	SOFTWARE_UPDATE("SoftwareUpdate", OsType.IOS, OsType.MACOS, OsType.TVOS, OsType.VISIONOS),
 
 	/**
 	 * Skips the Choose Your Look screen.
@@ -170,9 +171,9 @@ public enum ProfileSkipItem {
 	/**
 	 * Skips the Get Started pane.
 	 * <p>
-	 * Availability: iOS 13+, macOS 15+, visionOS 26+
+	 * Availability: iOS 13+, macOS 15+, tvOS 27.3+, visionOS 26+
 	 */
-	WELCOME("Welcome", OsType.IOS, OsType.MACOS, OsType.VISIONOS),
+	WELCOME("Welcome", OsType.IOS, OsType.MACOS, OsType.TVOS, OsType.VISIONOS),
 
 	/**
 	 * Skips the Restore Completed pane.
@@ -186,7 +187,7 @@ public enum ProfileSkipItem {
 	 * <p>
 	 * Availability: iOS 14+, macOS 26.1+
 	 */
-	UPDATE_COMPLETED("UpdateCompleted", OsType.IOS),
+	UPDATE_COMPLETED("UpdateCompleted", OsType.IOS, OsType.MACOS),
 
 	/**
 	 * Skips the App Store pane.
@@ -224,7 +225,7 @@ public enum ProfileSkipItem {
 	ACCESSIBILITY_APPEARANCE("AccessibilityAppearance", OsType.IOS),
 
 	/**
-	 * Skips the Lockdown Mode pane if an Apple ID is set up.
+	 * Skips the Lockdown Mode pane if an Apple Account is set up.
 	 * <p>
 	 * Availability: iOS 17.1+ and macOS 14+
 	 */
@@ -290,11 +291,13 @@ public enum ProfileSkipItem {
 	SCREEN_SAVER("ScreenSaver", OsType.TVOS),
 
 	/**
-	 * Skips the Tap To Set Up option in AppleTV about using an iOS device to set up your Apple TV.
+	 * Skips the Tap To Set Up option in Apple TV about using an iOS device to set up your Apple TV. On macOS, skips the
+	 * Quickly Set Up Mac pane. This pane isn't always skippable because it appears before the device retrieves the
+	 * Cloud Configuration from the server.
 	 * <p>
-	 * Availability: tvOS 10.2+
+	 * Availability: tvOS 10.2+, macOS 15.4+
 	 */
-	TAP_TO_SETUP("TapToSetup", OsType.TVOS),
+	TAP_TO_SETUP("TapToSetup", OsType.MACOS, OsType.TVOS),
 
 	/**
 	 * Skips Apple TV home screen layout sync screen.
@@ -316,20 +319,6 @@ public enum ProfileSkipItem {
 	 * Availability: tvOS 11.4+
 	 */
 	TV_ROOM("TVRoom", OsType.TVOS),
-
-	/**
-	 * Skips the "Unlock with Apple Watch" screen.
-	 * <p>
-	 * Availability: macOS 15+
-	 */
-	UNLOCK_WITH_WATCH("UnlockWithWatch", OsType.MACOS),
-
-	/**
-	 * Skips the Additional Privacy Settings pane.
-	 * <p>
-	 * Availability: macOS 26+
-	 */
-	ADDITIONAL_PRIVACY_SETTINGS("AdditionalPrivacySettings", OsType.MACOS),
 
 	/**
 	 * Skips the Multitasking pane.
@@ -358,6 +347,20 @@ public enum ProfileSkipItem {
 	 * Availability: iOS 27+
 	 */
 	DEVICE_FEATURES_TOUR("DeviceFeaturesTour", OsType.IOS),
+
+	/**
+	 * Skips the Siri Remote tutorial pane. Shown only when a supported Siri Remote is connected.
+	 * <p>
+	 * Availability: tvOS 27.3+
+	 */
+	REMOTE_TUTORIAL("RemoteTutorial", OsType.TVOS),
+
+	/**
+	 * Skips the "Speak Directly to Siri" pane. Skipping {@link #SIRI} also skips this pane.
+	 * <p>
+	 * Availability: tvOS 27.3+
+	 */
+	SIRI_MIC("SiriMic", OsType.TVOS),
 
 	// ---
 	;
